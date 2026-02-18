@@ -1,0 +1,12 @@
+{
+  "name": "budget_dashboard",
+  "module": "BudgetPro",
+  "page_name": "budget-dashboard",
+  "title": "Budget Dashboard",
+  "roles": [
+    {"role": "Budget Owner"},
+    {"role": "Finance Controller"},
+    {"role": "BudgetPro CFO"},
+    {"role": "Accounts Manager"}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Distribution Template",
+  "module": "BudgetPro",
+  "doctype": "DocType",
+  "description": "Reusable seasonal spread templates. Define percentage weights for each month (must total 100%). Attach to Budget Lines with distribution_method = Seasonal Template.",
+  "fields": [
+    {"fieldname": "template_name", "fieldtype": "Data",    "label": "Template Name", "reqd": 1, "in_list_view": 1},
+    {"fieldname": "description",   "fieldtype": "Small Text","label": "Description"},
+    {"fieldname": "total_weight",  "fieldtype": "Float",   "label": "Total Weight (should be 100%)", "read_only": 1, "in_list_view": 1},
+    {"fieldname": "details",       "fieldtype": "Table",   "label": "Monthly Weights", "options": "Distribution Template Detail"}
+  ],
+  "permissions": [
+    {"role": "Finance Controller", "read": 1, "write": 1, "create": 1, "delete": 1},
+    {"role": "Budget Owner",       "read": 1}
+  ]
+}

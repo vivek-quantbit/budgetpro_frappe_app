@@ -1,0 +1,25 @@
+{
+  "name": "Budget Line",
+  "module": "BudgetPro",
+  "doctype": "DocType",
+  "istable": 1,
+  "description": "One row per GL Account in a Budget Version. Stores annual budget, distribution method, monthly period amounts, real-time actuals, and control action override.",
+  "fields": [
+    {"fieldname": "account",              "fieldtype": "Link",     "label": "Account",                "options": "Account",  "reqd": 1, "in_list_view": 1, "bold": 1, "description": "The GL Account this budget line controls. Must be an expense or income account."},
+    {"fieldname": "account_type",         "fieldtype": "Data",     "label": "Account Type",           "fetch_from": "account.account_type", "read_only": 1, "in_list_view": 1},
+    {"fieldname": "annual_budget",        "fieldtype": "Currency", "label": "Annual Budget",          "reqd": 1, "in_list_view": 1, "bold": 1, "description": "Total budget amount for the full fiscal year."},
+    {"fieldname": "distribution_method",  "fieldtype": "Select",   "label": "Period Distribution",    "options": "\nEqual Monthly\nEqual Quarterly\nSeasonal Template\nPrior Year Actuals\nManual\nCarry-Forward", "in_list_view": 1, "description": "How the annual budget is spread across monthly periods. 'Carry-Forward' rolls unspent balances to next month."},
+    {"fieldname": "distribution_template","fieldtype": "Link",     "label": "Seasonal Template",      "options": "Distribution Template", "depends_on": "eval:doc.distribution_method=='Seasonal Template'", "description": "Select a pre-configured seasonal spread template (e.g., higher weights in Q4)."},
+    {"fieldname": "col_break_1",          "fieldtype": "Column Break"},
+    {"fieldname": "actuals_ytd",          "fieldtype": "Currency", "label": "Actuals YTD",            "read_only": 1, "in_list_view": 1, "description": "Year-to-date posted GL spend. Refreshed daily by the scheduler and live on dashboard."},
+    {"fieldname": "committed_amount",     "fieldtype": "Currency", "label": "Committed (Open POs)",   "read_only": 1, "in_list_view": 1, "description": "Sum of open Purchase Order line amounts for this account. Updated on PO submit/cancel."},
+    {"fieldname": "available_balance",    "fieldtype": "Currency", "label": "Available Balance",      "read_only": 1, "in_list_view": 1, "description": "Annual Budget - Actuals YTD - Committed. The true remaining budget."},
+    {"fieldname": "variance_pct",         "fieldtype": "Percent",  "label": "Utilisation %",          "read_only": 1, "in_list_view": 1, "description": "((Actuals + Committed) / Annual Budget) × 100"},
+    {"fieldname": "section_period",       "fieldtype": "Section Break", "label": "Monthly Period Budgets"},
+    {"fieldname": "period_budgets",       "fieldtype": "Table",    "label": "Monthly Periods",        "options": "Period Budget", "description": "Auto-populated by the Distribution Engine on approval. Can be manually edited if distribution_method = Manual."},
+    {"fieldname": "section_control",      "fieldtype": "Section Break", "label": "Control Override"},
+    {"fieldname": "control_action",       "fieldtype": "Select",   "label": "Control Action Override","options": "\nWarn\nApprove\nBlock", "description": "Override the global threshold action for this specific account. Leave blank to use the global Budget Control Settings."},
+    {"fieldname": "notes",                "fieldtype": "Small Text","label": "Notes / Justification",  "description": "Optional context for this budget line — e.g., basis for the amount, linked project."}
+  ],
+  "permissions": []
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Period Budget",
+  "module": "BudgetPro",
+  "doctype": "DocType",
+  "istable": 1,
+  "description": "Stores the budget amount for a single calendar month within a Budget Line. Created automatically by the Distribution Engine.",
+  "fields": [
+    {"fieldname": "period_label",     "fieldtype": "Data",     "label": "Period",            "in_list_view": 1, "read_only": 1, "description": "Month label e.g. Apr 2025"},
+    {"fieldname": "period_start",     "fieldtype": "Date",     "label": "Period Start",      "in_list_view": 1, "description": "First day of the month"},
+    {"fieldname": "period_end",       "fieldtype": "Date",     "label": "Period End",        "in_list_view": 1, "description": "Last day of the month"},
+    {"fieldname": "budget_amount",    "fieldtype": "Currency", "label": "Budget Amount",     "in_list_view": 1, "reqd": 1, "description": "Budget allocated for this specific month."},
+    {"fieldname": "actuals_amount",   "fieldtype": "Currency", "label": "Actuals",           "in_list_view": 1, "read_only": 1, "description": "Actual GL spend in this period. Updated by the daily scheduler."},
+    {"fieldname": "variance_amount",  "fieldtype": "Currency", "label": "Variance",          "in_list_view": 1, "read_only": 1, "description": "Budget - Actuals for this period. Negative means overspent."},
+    {"fieldname": "is_locked",        "fieldtype": "Check",    "label": "Period Locked",     "default": 0, "description": "Locked periods cannot be edited. The scheduler locks periods when lock_closed_periods is enabled."}
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "doctype": "Workflow",
+    "name": "Budget Version Approval",
+    "document_type": "Budget Version",
+    "workflow_state_field": "status",
+    "is_active": 1,
+    "send_email_alert": 1,
+    "states": [
+      {"state": "Draft",                "doc_status": "0", "allow_edit": "Budget Owner",       "is_optional_state": 0},
+      {"state": "Submitted",            "doc_status": "0", "allow_edit": "Finance Controller", "is_optional_state": 0},
+      {"state": "Pending L2 Approval",  "doc_status": "0", "allow_edit": "Finance Controller", "is_optional_state": 0},
+      {"state": "Pending L3 Approval",  "doc_status": "0", "allow_edit": "Finance Controller", "is_optional_state": 0},
+      {"state": "Pending CFO Approval", "doc_status": "0", "allow_edit": "BudgetPro CFO",      "is_optional_state": 0},
+      {"state": "Approved",             "doc_status": "1", "allow_edit": "BudgetPro CFO",      "is_optional_state": 0},
+      {"state": "Rejected",             "doc_status": "0", "allow_edit": "Budget Owner",       "is_optional_state": 1},
+      {"state": "Superseded",           "doc_status": "2", "allow_edit": "",                   "is_optional_state": 1},
+      {"state": "Locked",               "doc_status": "1", "allow_edit": "",                   "is_optional_state": 1}
+    ],
+    "transitions": [
+      {"state": "Draft",                "action": "Submit for Approval", "next_state": "Pending L2 Approval", "allowed": "Budget Owner",       "condition": ""},
+      {"state": "Pending L2 Approval",  "action": "Recommend",           "next_state": "Pending L3 Approval", "allowed": "Finance Controller", "condition": ""},
+      {"state": "Pending L2 Approval",  "action": "Send Back",           "next_state": "Draft",               "allowed": "Finance Controller", "condition": ""},
+      {"state": "Pending L3 Approval",  "action": "Approve (L3 Final)",  "next_state": "Approved",            "allowed": "Finance Controller", "condition": "doc.total_budget <= 5000000"},
+      {"state": "Pending L3 Approval",  "action": "Escalate to CFO",     "next_state": "Pending CFO Approval","allowed": "Finance Controller", "condition": "doc.total_budget > 5000000"},
+      {"state": "Pending L3 Approval",  "action": "Reject",              "next_state": "Rejected",            "allowed": "Finance Controller", "condition": ""},
+      {"state": "Pending CFO Approval", "action": "Final Approve",        "next_state": "Approved",            "allowed": "BudgetPro CFO",      "condition": ""},
+      {"state": "Pending CFO Approval", "action": "Reject",               "next_state": "Rejected",            "allowed": "BudgetPro CFO",      "condition": ""},
+      {"state": "Approved",             "action": "Lock",                  "next_state": "Locked",              "allowed": "Finance Controller", "condition": ""}
+    ]
+  }
+]

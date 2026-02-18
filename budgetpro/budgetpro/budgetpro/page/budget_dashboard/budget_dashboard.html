@@ -1,0 +1,250 @@
+{% extends "templates/web.html" %}
+
+{% block title %}Budget Dashboard — BudgetPro{% endblock %}
+
+{% block head_include %}
+<link rel="stylesheet" href="/assets/budgetpro/css/budget_dashboard.css">
+{% endblock %}
+
+{% block page_content %}
+<div id="budgetpro-dashboard">
+
+  <!-- ── Header ─────────────────────────────────────────────── -->
+  <div class="bp-header">
+    <div class="bp-header-left">
+      <div class="bp-logo">💹</div>
+      <div>
+        <h1 class="bp-title">Budget <span>Dashboard</span></h1>
+        <div class="bp-subtitle" id="bp-version-subtitle">Loading…</div>
+      </div>
+    </div>
+    <div class="bp-header-right">
+      <div class="bp-live-indicator">
+        <span class="bp-live-dot"></span>
+        <span id="bp-sync-label">Live</span>
+      </div>
+      <button class="bp-btn bp-btn-secondary" onclick="BudgetDashboard.refresh()">↺ Refresh</button>
+      <button class="bp-btn bp-btn-warning" onclick="BudgetDashboard.goToNewRevision()">✏ Raise Revision</button>
+      <button class="bp-btn bp-btn-primary" onclick="BudgetDashboard.goToNewVersion()">＋ New Version</button>
+    </div>
+  </div>
+
+  <!-- ── Filters ────────────────────────────────────────────── -->
+  <div class="bp-filters">
+    <div class="bp-filter-group">
+      <label>Company</label>
+      <select id="bp-company" onchange="BudgetDashboard.onFilterChange()">
+        <option value="">All Companies</option>
+      </select>
+    </div>
+    <div class="bp-filter-group">
+      <label>Cost Center</label>
+      <select id="bp-cost-center" onchange="BudgetDashboard.onFilterChange()">
+        <option value="">All Cost Centers</option>
+      </select>
+    </div>
+    <div class="bp-filter-group">
+      <label>Fiscal Year</label>
+      <select id="bp-fiscal-year" onchange="BudgetDashboard.onFilterChange()">
+        <option value="">Select Fiscal Year</option>
+      </select>
+    </div>
+    <div class="bp-filter-group">
+      <label>Budget Version</label>
+      <select id="bp-version" onchange="BudgetDashboard.onVersionChange()">
+        <option value="">Loading…</option>
+      </select>
+    </div>
+    <div class="bp-filter-right">
+      <span class="bp-as-of" id="bp-as-of">—</span>
+    </div>
+  </div>
+
+  <!-- ── Sub-nav Tabs ───────────────────────────────────────── -->
+  <div class="bp-subnav">
+    <button class="bp-tab active" data-tab="overview"      onclick="BudgetDashboard.switchTab('overview',this)">Overview</button>
+    <button class="bp-tab"        data-tab="versioning"    onclick="BudgetDashboard.switchTab('versioning',this)">Versioning &amp; Revisions</button>
+    <button class="bp-tab"        data-tab="distribution"  onclick="BudgetDashboard.switchTab('distribution',this)">Top-Down Distribution</button>
+    <button class="bp-tab"        data-tab="enforcement"   onclick="BudgetDashboard.switchTab('enforcement',this)">⚡ Enforcement Tiers</button>
+    <button class="bp-tab"        data-tab="log"           onclick="BudgetDashboard.switchTab('log',this)">Control Log <span class="bp-badge" id="bp-log-badge" style="display:none">●</span></button>
+    <button class="bp-tab"        data-tab="reports"       onclick="BudgetDashboard.switchTab('reports',this)">Reports</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB: OVERVIEW
+  ══════════════════════════════════════════════════════════ -->
+  <div class="bp-tab-panel active" id="tab-overview">
+
+    <!-- KPI Grid -->
+    <div class="bp-kpi-grid" id="bp-kpis">
+      <div class="bp-kpi bp-kpi-blue"   id="kpi-budget">   <div class="bp-kpi-lbl">Total Budget</div>    <div class="bp-kpi-val">—</div><div class="bp-kpi-sub">Annual Approved</div></div>
+      <div class="bp-kpi bp-kpi-green"  id="kpi-actuals">  <div class="bp-kpi-lbl">Actuals YTD</div>     <div class="bp-kpi-val">—</div><div class="bp-kpi-sub">GL Posted Spend</div></div>
+      <div class="bp-kpi bp-kpi-amber"  id="kpi-committed"><div class="bp-kpi-lbl">Committed (POs)</div> <div class="bp-kpi-val">—</div><div class="bp-kpi-sub">Open PO encumbrance</div></div>
+      <div class="bp-kpi bp-kpi-purple" id="kpi-available"><div class="bp-kpi-lbl">Available Balance</div><div class="bp-kpi-val">—</div><div class="bp-kpi-sub">Budget − Actuals − Committed</div></div>
+      <div class="bp-kpi bp-kpi-teal"   id="kpi-consumed"> <div class="bp-kpi-lbl">% Consumed</div>      <div class="bp-kpi-val">—</div><div class="bp-kpi-sub">Incl. committed</div></div>
+      <div class="bp-kpi bp-kpi-red"    id="kpi-projected"><div class="bp-kpi-lbl">Projected Y/E</div>   <div class="bp-kpi-val">—</div><div class="bp-kpi-sub">At current burn rate</div></div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="bp-charts-row">
+      <div class="bp-card bp-card-wide">
+        <div class="bp-card-head">
+          <span class="bp-card-icon">📈</span>
+          <span class="bp-card-title">Burn Rate — Cumulative Actuals vs. Budget</span>
+          <span class="bp-card-sub">Monthly · Real-time</span>
+        </div>
+        <div class="bp-card-body" id="burn-chart-container">
+          <div class="bp-loading">Loading chart…</div>
+        </div>
+      </div>
+      <div class="bp-card">
+        <div class="bp-card-head">
+          <span class="bp-card-icon">🌡</span>
+          <span class="bp-card-title">Department Heatmap</span>
+          <span class="bp-card-sub">% Budget Used</span>
+        </div>
+        <div class="bp-card-body" id="heatmap-container">
+          <div class="bp-loading">Loading…</div>
+        </div>
+        <div class="bp-heatmap-legend">
+          <span>🟢 &lt;80%</span><span>🟡 80–99%</span><span>🔴 ≥100%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Budget vs Actuals Table -->
+    <div class="bp-card bp-card-full">
+      <div class="bp-card-head">
+        <span class="bp-card-icon">📋</span>
+        <span class="bp-card-title">Budget vs. Actuals — Account Level</span>
+        <span class="bp-card-sub">Incl. committed spend · Period control: Monthly</span>
+        <div class="bp-table-tabs" style="margin-left:auto">
+          <button class="bp-ttab active" onclick="BudgetDashboard.filterTable('all',this)">All</button>
+          <button class="bp-ttab" onclick="BudgetDashboard.filterTable('over',this)">⚠ Over Budget</button>
+          <button class="bp-ttab" onclick="BudgetDashboard.filterTable('advisory',this)">Advisory</button>
+        </div>
+      </div>
+      <div class="bp-table-wrap">
+        <table id="bva-table">
+          <thead>
+            <tr>
+              <th>Account</th><th>Annual Budget</th><th>Actuals YTD</th>
+              <th>Committed</th><th>Available</th><th>Utilisation</th>
+              <th>Tier</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="bva-tbody">
+            <tr><td colspan="8" class="bp-loading">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /tab-overview -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB: VERSIONING
+  ══════════════════════════════════════════════════════════ -->
+  <div class="bp-tab-panel" id="tab-versioning">
+    <div class="bp-two-col">
+      <!-- Version Timeline -->
+      <div class="bp-card">
+        <div class="bp-card-head"><span class="bp-card-icon">🕐</span><span class="bp-card-title">Version Timeline</span></div>
+        <div class="bp-card-body" id="version-timeline">
+          <div class="bp-loading">Loading…</div>
+        </div>
+      </div>
+      <!-- Revision Diff -->
+      <div class="bp-card">
+        <div class="bp-card-head"><span class="bp-card-icon">🔄</span><span class="bp-card-title">Revision Diff — vs. Parent</span></div>
+        <div class="bp-card-body" id="version-diff">
+          <div class="bp-empty">Select a Revision version to see changes</div>
+        </div>
+      </div>
+    </div>
+    <!-- Pending Actions -->
+    <div class="bp-card bp-card-full">
+      <div class="bp-card-head">
+        <span class="bp-card-icon">✅</span>
+        <span class="bp-card-title">Pending Actions</span>
+        <span class="bp-badge-count" id="pending-badge">0</span>
+      </div>
+      <div class="bp-card-body" id="pending-actions-list">
+        <div class="bp-loading">Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB: DISTRIBUTION
+  ══════════════════════════════════════════════════════════ -->
+  <div class="bp-tab-panel" id="tab-distribution">
+    <div class="bp-two-col">
+      <div class="bp-card">
+        <div class="bp-card-head"><span class="bp-card-icon">🌳</span><span class="bp-card-title">Cost Center Distribution Tree</span></div>
+        <div class="bp-card-body" id="distribution-tree">
+          <div class="bp-loading">Loading…</div>
+        </div>
+      </div>
+      <div class="bp-card">
+        <div class="bp-card-head"><span class="bp-card-icon">📐</span><span class="bp-card-title">Distribution Method Reference</span></div>
+        <div class="bp-card-body">
+          <div class="bp-method-list" id="distribution-methods"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB: ENFORCEMENT
+  ══════════════════════════════════════════════════════════ -->
+  <div class="bp-tab-panel" id="tab-enforcement">
+    <div class="bp-tier-grid" id="tier-cards"></div>
+    <div class="bp-card bp-card-full" style="margin-top:16px">
+      <div class="bp-card-head"><span class="bp-card-icon">⚙️</span><span class="bp-card-title">Active Threshold Configuration</span></div>
+      <div class="bp-card-body" id="threshold-config">
+        <div class="bp-loading">Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB: CONTROL LOG
+  ══════════════════════════════════════════════════════════ -->
+  <div class="bp-tab-panel" id="tab-log">
+    <div class="bp-card bp-card-full">
+      <div class="bp-card-head">
+        <span class="bp-card-icon">📜</span>
+        <span class="bp-card-title">Budget Control Log</span>
+        <span class="bp-live-dot" style="margin-left:8px"></span>
+        <span class="bp-card-sub">Live audit trail — every transaction checked</span>
+        <button class="bp-btn bp-btn-secondary" style="margin-left:auto" onclick="BudgetDashboard.refreshLog()">↺</button>
+      </div>
+      <div class="bp-table-wrap">
+        <table id="log-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th><th>Document</th><th>Account</th>
+              <th>Cost Center</th><th>Amount</th><th>Consumed %</th>
+              <th>Tier</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody">
+            <tr><td colspan="8" class="bp-loading">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       TAB: REPORTS
+  ══════════════════════════════════════════════════════════ -->
+  <div class="bp-tab-panel" id="tab-reports">
+    <div class="bp-reports-grid" id="reports-grid"></div>
+  </div>
+
+</div><!-- /budgetpro-dashboard -->
+
+<script src="/assets/budgetpro/js/budget_dashboard.js"></script>
+{% endblock %}

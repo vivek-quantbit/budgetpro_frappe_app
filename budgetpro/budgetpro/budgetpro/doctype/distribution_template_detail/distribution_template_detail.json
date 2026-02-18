@@ -1,0 +1,11 @@
+{
+  "name": "Distribution Template Detail",
+  "module": "BudgetPro",
+  "doctype": "DocType",
+  "istable": 1,
+  "fields": [
+    {"fieldname": "month_number", "fieldtype": "Int",   "label": "Month #",       "in_list_view": 1, "reqd": 1},
+    {"fieldname": "month_label",  "fieldtype": "Data",  "label": "Month",         "in_list_view": 1},
+    {"fieldname": "weight_pct",   "fieldtype": "Float", "label": "Weight (%)",    "in_list_view": 1, "reqd": 1, "description": "Percentage of annual budget allocated to this month. All months must sum to 100."}
+  ]
+}

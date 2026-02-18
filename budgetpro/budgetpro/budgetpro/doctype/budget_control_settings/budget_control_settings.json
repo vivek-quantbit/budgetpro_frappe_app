@@ -1,0 +1,40 @@
+{
+  "name": "Budget Control Settings",
+  "module": "BudgetPro",
+  "doctype": "DocType",
+  "issingle": 1,
+  "description": "Global configuration for the Budget Control Engine. All threshold values, approval routing rules, and feature toggles are managed here.",
+  "fields": [
+    {"fieldname": "section_master",        "fieldtype": "Section Break", "label": "Master Switch"},
+    {"fieldname": "enable_budget_control", "fieldtype": "Check",    "label": "Enable Budget Control Engine", "default": 1, "bold": 1, "description": "Master switch. When OFF, all budget checks are skipped and transactions proceed freely. Use for initial setup or emergency bypass."},
+    {"fieldname": "disable_erpnext_native_check", "fieldtype": "Check", "label": "Disable ERPNext Native Budget Check", "default": 1, "description": "Recommended: disable ERPNext's built-in budget check to avoid double-checking. BudgetPro's engine is a superset."},
+    {"fieldname": "section_thresholds",    "fieldtype": "Section Break", "label": "Enforcement Thresholds (% of Budget Consumed)"},
+    {"fieldname": "advisory_threshold",    "fieldtype": "Float",    "label": "Advisory Threshold (%)", "default": 80, "description": "When consumed % reaches this level: WARN the user but allow the transaction."},
+    {"fieldname": "critical_threshold",    "fieldtype": "Float",    "label": "Critical Threshold (%)", "default": 95, "description": "When consumed % reaches this level: HOLD the transaction and route for override approval."},
+    {"fieldname": "hard_stop_threshold",   "fieldtype": "Float",    "label": "Hard Stop Threshold (%)", "default": 100, "description": "When consumed % reaches this level: BLOCK the transaction entirely. User must raise a Budget Revision."},
+    {"fieldname": "col_break_thr",         "fieldtype": "Column Break"},
+    {"fieldname": "advisory_message",      "fieldtype": "Small Text","label": "Advisory Warning Message", "default": "Budget Advisory: This account has consumed {pct}% of its budget. Please review before committing further spend."},
+    {"fieldname": "critical_message",      "fieldtype": "Small Text","label": "Critical Hold Message",   "default": "Budget Critical: This account has consumed {pct}% of its budget. This transaction has been held and routed for override approval."},
+    {"fieldname": "hard_stop_message",     "fieldtype": "Small Text","label": "Hard Stop Error Message", "default": "Budget Exceeded: This account has no remaining budget ({pct}% consumed). Available balance: {available}. Please raise a Budget Revision or contact your Finance Controller."},
+    {"fieldname": "section_approval",      "fieldtype": "Section Break", "label": "Approval Routing Rules"},
+    {"fieldname": "l3_approval_above",     "fieldtype": "Currency", "label": "Require L3 (Finance Controller) Approval Above", "default": 1000000, "description": "Budget Versions with total_budget above this amount require Finance Controller sign-off."},
+    {"fieldname": "cfo_approval_above",    "fieldtype": "Currency", "label": "Require CFO Approval Above", "default": 5000000, "description": "Budget Versions above this amount require CFO approval as the final step."},
+    {"fieldname": "col_break_appr",        "fieldtype": "Column Break"},
+    {"fieldname": "escalation_days",       "fieldtype": "Int",      "label": "Auto-Escalation Days",    "default": 3, "description": "If an approval is pending for this many days with no action, it auto-escalates to the next level."},
+    {"fieldname": "fallback_approver",     "fieldtype": "Link",     "label": "Fallback Approver",       "options": "User", "description": "If escalation chain is exhausted, this user receives the request."},
+    {"fieldname": "section_committed",     "fieldtype": "Section Break", "label": "Committed Spend Tracking"},
+    {"fieldname": "enable_committed_tracking", "fieldtype": "Check","label": "Enable PO Committed Spend Tracking", "default": 1, "description": "When enabled, submitted Purchase Orders encumber budget immediately — before the invoice arrives. Available Balance = Budget - Actuals - Committed."},
+    {"fieldname": "include_material_request","fieldtype": "Check",  "label": "Include Material Request in Committed", "default": 0, "description": "Flag Material Requests as early-stage commitments. Advisory only — does not block."},
+    {"fieldname": "section_period",        "fieldtype": "Section Break", "label": "Period Control"},
+    {"fieldname": "lock_closed_periods",   "fieldtype": "Check",    "label": "Auto-Lock Closed Periods", "default": 0, "description": "When enabled, past fiscal months are locked by the monthly scheduler and cannot be edited."},
+    {"fieldname": "section_notifications", "fieldtype": "Section Break", "label": "Notification Recipients"},
+    {"fieldname": "notify_cc_owner_on_advisory", "fieldtype": "Check","label": "Notify CC Owner on Advisory", "default": 1},
+    {"fieldname": "notify_finance_on_critical",  "fieldtype": "Check","label": "Notify Finance Controller on Critical", "default": 1},
+    {"fieldname": "notify_cfo_on_hardstop",      "fieldtype": "Check","label": "Notify CFO on Hard Stop",    "default": 1}
+  ],
+  "permissions": [
+    {"role": "Finance Controller", "read": 1, "write": 1},
+    {"role": "BudgetPro CFO",      "read": 1, "write": 1},
+    {"role": "System Manager",     "read": 1, "write": 1}
+  ]
+}
